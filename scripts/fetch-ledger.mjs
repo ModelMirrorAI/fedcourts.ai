@@ -26,7 +26,7 @@ const COMMITS_FEED = `https://github.com/${REPO}/commits/${BRANCH}.atom`;
 const OUT = new URL("../src/data/ledger.json", import.meta.url);
 const UPDATES_OUT = new URL("../src/data/updates/", import.meta.url);
 
-const WANT = /^[^/]+\/(metrics\/[^/]+\.json|metrics\/updates\/\d{4}-W\d{2}\.md|data\/qp-topics\/qp-topics(-applications)?\.json|data\/cases\/.*\/(event\.yaml|outcome\.json|prediction\.json|prediction_summary\.md|evaluation\.json)|data\/cases\/[^/]+\/[^/]+\/summaries\/\d{4}-\d{2}-\d{2}\.md)$/;
+const WANT = /^[^/]+\/(metrics\/[^/]+\.json|metrics\/updates\/\d{4}-W\d{2}\.md|data\/qp-topics\/qp-topics(-applications|-petition-dockets)?\.json|data\/cases\/.*\/(event\.yaml|outcome\.json|prediction\.json|prediction_summary\.md|evaluation\.json)|data\/cases\/[^/]+\/[^/]+\/summaries\/\d{4}-\d{2}-\d{2}\.md)$/;
 
 // A case summary (docs/case-summaries.md in the ledger repo): YAML front matter
 // written by the harness, then "## " sections of plain prose — three under body
@@ -126,15 +126,16 @@ async function main() {
       try { metrics[name] = await readJSON(join(dir, "metrics", `${name}.json`)); } catch { metrics[name] = null; }
     }
     // --- case topics (docs/qp-topic.md): one primary label per case, plus an
-    // optional secondary, from two labels artifacts that share one vocabulary —
-    // the petitions' questions-presented labels and the emergency applications'
-    // (`qp-topic-v1` keeps every petition label and boundary unchanged). Each is
-    // copied only when its own run passed the agreement gate. Petitions are read
-    // first, so a case carrying both keeps its petition label.
+    // optional secondary, from three labels artifacts that share one vocabulary —
+    // the petitions' questions-presented labels, the labels read from the docket
+    // of a petition with no stored questions (`qp-topic-v2`), and the emergency
+    // applications' (`qp-topic-v1`). Each is copied only when its own run passed
+    // the agreement gate. The questions-presented file is read first, so a
+    // petition labeled both ways keeps the label read from its questions.
     const topics = {};
     const docketNumbers = {}; // case_id → Court docket number ("25-123"), where a labels artifact records one
     const topicsMeta = {};
-    for (const [frame, file] of [["petitions", "qp-topics.json"], ["applications", "qp-topics-applications.json"]]) {
+    for (const [frame, file] of [["petitions", "qp-topics.json"], ["petition_dockets", "qp-topics-petition-dockets.json"], ["applications", "qp-topics-applications.json"]]) {
       let qp;
       try { qp = await readJSON(join(dir, "data", "qp-topics", file)); } catch { continue; /* no labels artifact for this frame yet: its cases show no topic tag */ }
       if (!qp.agreement?.gate_passed) continue;

@@ -82,7 +82,7 @@ the fetch scripts fail closed, so Pages keeps the last good deploy.
   descriptions and commit messages only.
 - **Cross-repository changes.** A fedcourtsai change that alters a file or
   field the fetch scripts read (`metrics/*.json`, the weekly updates under
-  `metrics/updates/`, the two topic labels files under `data/qp-topics/`, the case, event and
+  `metrics/updates/`, the topic labels files under `data/qp-topics/`, the case, event and
   prediction records under `data/cases/`, the case summaries, the release manifest
   `docs/releases.json`, a release document, or `status.json` on the
   `ops-metrics` branch) needs a matching PR
