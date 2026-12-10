@@ -101,7 +101,15 @@ const mixShare = mix.map((stage) => new Map(stage.shares.map((s: any) => [s.labe
 // Rounded on the share itself, as the docket pack rounds it, so a tie the
 // binary value sits just below rounds the same way on both.
 const pct = (v: unknown) => (typeof v === "number" ? `${(Number(v.toFixed(3)) * 100).toFixed(1)}%` : "—");
-const stageName: Record<string, string> = { cert: "Cert petitions", merits: "Merits cases", interim: "Emergency applications" };
+const stageName: Record<string, string> = {
+  cert: "Cert petitions",
+  merits: "Merits cases",
+  "cert-docket-only": "Cert petitions, read from the docket",
+  interim: "Emergency applications",
+};
+// The docket-read petitions are a column of their own in the pack, never added
+// to the cert column, and the page says so wherever that column renders.
+const mixDocketOnly = mix.some((stage) => stage.stage === "cert-docket-only");
 const stageCount = (stage: any) =>
   stage.cases === stage.rows ? `n=${n(stage.cases)}` : `est. n=${n(stage.cases)}; ${n(stage.rows)} rows`;
 const docketMd = blob("metrics/docket.md");
@@ -199,6 +207,13 @@ const docketMd = blob("metrics/docket.md");
         the whole docket, and the columns are not steps of one funnel: they cover different cases, labeled to very
         different depths and from different inputs. Read each column's scope note below the table before quoting
         a share. Labeled rows on hand are in parentheses.
+        {mixDocketOnly && (
+          <>
+            {" "}
+            The petitions read from the docket hold no stored questions presented, so their topic was read from
+            the caption and docket entries. They are a separate column and are not part of the cert column.
+          </>
+        )}
       </p>
       <div class="table-scroll">
         <table>
